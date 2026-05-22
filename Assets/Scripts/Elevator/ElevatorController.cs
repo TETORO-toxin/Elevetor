@@ -187,6 +187,9 @@ public class ElevatorController : UdonSharpBehaviour
         return 0;
     }
 
+    [Header("Remote Smoothing")]
+    public float remoteFollowMultiplier = 1.2f;
+
     private void SetCabinY(float worldY, bool hardSet)
     {
         Vector3 p = cabin.position;
@@ -201,7 +204,11 @@ public class ElevatorController : UdonSharpBehaviour
         float dy = worldY - p.y;
         if (Mathf.Abs(dy) > 0.001f)
         {
-            p.y = Mathf.Lerp(p.y, worldY, 0.35f);
+            p.y = Mathf.MoveTowards(
+                p.y,
+                worldY,
+                speed * remoteFollowMultiplier * Time.deltaTime
+            );
             cabin.position = p;
         }
     }
@@ -281,4 +288,5 @@ public class ElevatorController : UdonSharpBehaviour
     {
         _requestMask &= ~(1 << floorIndex);
     }
+
 }

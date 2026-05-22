@@ -8,10 +8,10 @@ public class ElevatorController : UdonSharpBehaviour
     [Header("References")]
     public Transform cabin;
 
-    [Tooltip("各階の定義(Floorスクリプト)。インスペクターで増減して管理。")]
+    [Tooltip("各階の定義(Floorスクリプト)。インスペクターで並べても管理。")]
     public ElevatorFloor[] floors;
 
-    [Tooltip("Animator(任意)。パラメータ ElevetorF(int), ElevetorMoveing(bool) を書き込みます。")]
+    [Tooltip("Animator(扉等)。パラメータ ElevetorF(int), ElevetorMoveing(bool), ElevetorDirection(int) を使います。")]
     public Animator animator;
 
     [Header("Movement")]
@@ -23,10 +23,9 @@ public class ElevatorController : UdonSharpBehaviour
     public bool takeOwnershipOnRequest = true;
 
     [Header("Anti-float tweak")]
-    [Tooltip("下降時に停止Yを少し上に補正して接地切れを減らす(メートル)。0.01～0.05推奨。")]
+    [Tooltip("下降時に停止Yを少し上に補正して接地ズレを減らす(ワールドY)。0.01～0.05程度。")]
     public float downSnapUp = 0.02f;
 
-    // ---- Synced state ----
     [UdonSynced] private int _currentFloor = 0;
     [UdonSynced] private int _targetFloor = 0;
     [UdonSynced] private bool _isMoving = false;
@@ -37,6 +36,7 @@ public class ElevatorController : UdonSharpBehaviour
 
     private const string PARAM_FLOOR = "ElevetorF";
     private const string PARAM_MOVING = "ElevetorMoveing";
+    private const string PARAM_DIRECTION = "ElevetorDirection";
 
     private void Start()
     {
@@ -60,18 +60,17 @@ public class ElevatorController : UdonSharpBehaviour
         _targetFloor = Mathf.Clamp(_targetFloor, 0, 31);
 
         float y = GetFloorYOrFallback(_currentFloor);
-        SetCabinY(y, hardSet: true);
+        SetCabinY(y, true);
 
         ApplyAnimator();
     }
 
     public override void OnDeserialization()
     {
-        // 後入り復元
         _currentFloor = Mathf.Clamp(_currentFloor, 0, 31);
         _targetFloor = Mathf.Clamp(_targetFloor, 0, 31);
 
-        SetCabinY(_cabinY, hardSet: true);
+        SetCabinY(_cabinY, true);
         ApplyAnimator();
     }
 
@@ -79,8 +78,7 @@ public class ElevatorController : UdonSharpBehaviour
     {
         if (!Networking.IsOwner(gameObject))
         {
-            // 非オーナーは表示追従のみ
-            SetCabinY(_cabinY, hardSet: false);
+            SetCabinY(_cabinY, false);
             return;
         }
 
@@ -93,14 +91,13 @@ public class ElevatorController : UdonSharpBehaviour
         int tf = Mathf.Clamp(_targetFloor, 0, 31);
         float targetY = GetFloorYOrFallback(tf);
 
-        // 下降中のみ、目標を少し上に補正（床がプレイヤーから離れにくくする）
         bool goingDown = cabin.position.y > targetY;
         if (goingDown) targetY += downSnapUp;
 
         float currentY = cabin.position.y;
         float nextY = Mathf.MoveTowards(currentY, targetY, speed * Time.deltaTime);
 
-        SetCabinY(nextY, hardSet: true);
+        SetCabinY(nextY, true);
         _cabinY = cabin.position.y;
 
         if (Mathf.Abs(_cabinY - targetY) <= arriveThreshold)
@@ -157,7 +154,6 @@ public class ElevatorController : UdonSharpBehaviour
         RequestSerialization();
     }
 
-    /// <summary>ボタンから呼ぶ：floorIndex(0..31) を要求。</summary>
     public void RequestFloor(int floorIndex)
     {
         if (floorIndex < 0 || floorIndex >= 32) return;
@@ -170,7 +166,6 @@ public class ElevatorController : UdonSharpBehaviour
 
         SetRequest(floorIndex);
 
-        // 移動中は行先変更しない（現在ターゲット最優先）
         ApplyAnimator();
         RequestSerialization();
     }
@@ -178,8 +173,18 @@ public class ElevatorController : UdonSharpBehaviour
     private void ApplyAnimator()
     {
         if (animator == null) return;
+
         animator.SetInteger(PARAM_FLOOR, _currentFloor);
         animator.SetBool(PARAM_MOVING, _isMoving);
+        animator.SetInteger(PARAM_DIRECTION, GetMoveDirection());
+    }
+
+    private int GetMoveDirection()
+    {
+        if (!_isMoving) return 0;
+        if (_targetFloor > _currentFloor) return 1;
+        if (_targetFloor < _currentFloor) return -1;
+        return 0;
     }
 
     private void SetCabinY(float worldY, bool hardSet)
@@ -201,11 +206,8 @@ public class ElevatorController : UdonSharpBehaviour
         }
     }
 
-    // ----- Floor lookup -----
-
     private float GetFloorYOrFallback(int floorIndex)
     {
-        // floors配列の中から floorIndex一致のものを探す（順不同OK）
         for (int i = 0; i < floors.Length; i++)
         {
             ElevatorFloor f = floors[i];
@@ -214,14 +216,12 @@ public class ElevatorController : UdonSharpBehaviour
             return f.GetStopY();
         }
 
-        // 見つからない場合のフォールバック：0番目のY
         Debug.LogWarning($"[ElevatorController] Floor index {floorIndex} not found in floors[]. Using floors[0].");
         return floors[0] != null ? floors[0].GetStopY() : cabin.position.y;
     }
 
     private void ValidateFloorIndices()
     {
-        // 重複や範囲外があると挙動が分かりにくいので警告だけ出す
         bool[] seen = new bool[32];
         for (int i = 0; i < floors.Length; i++)
         {
@@ -239,8 +239,6 @@ public class ElevatorController : UdonSharpBehaviour
             seen[idx] = true;
         }
     }
-
-    // ----- Request mask -----
 
     private int PickNextTargetByNearest(int fromFloor)
     {
@@ -261,7 +259,6 @@ public class ElevatorController : UdonSharpBehaviour
             }
             else if (dist == bestDist && best != -1)
             {
-                // タイブレーク：小さい階優先
                 if (f < best) best = f;
             }
         }

@@ -160,7 +160,7 @@ MonoBehaviour:
       Data: 10|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
     - Name: tooltip
       Entry: 1
-      Data: "\uFFFDe\uFFFDK\uFFFD\u0312\uFFFD`(Floor\uFFFDX\uFFFDN\uFFFD\uFFFD\uFFFDv\uFFFDg)\uFFFDB\uFFFDC\uFFFD\uFFFD\uFFFDX\uFFFDy\uFFFDN\uFFFD^\uFFFD[\uFFFD\u0151\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\u010A\u01D7\uFFFD\uFFFDB"
+      Data: "\uFFFDe\uFFFDK\uFFFD\u0312\uFFFD`(Floor\uFFFDX\uFFFDN\uFFFD\uFFFD\uFFFDv\uFFFDg)\uFFFDB\uFFFDC\uFFFD\uFFFD\uFFFDX\uFFFDy\uFFFDN\uFFFD^\uFFFD[\uFFFD\u0155\uFFFD\uFFFD\u05C2\u0102\uFFFD\u01D7\uFFFD\uFFFDB"
     - Name: 
       Entry: 8
       Data: 
@@ -223,8 +223,8 @@ MonoBehaviour:
       Data: 14|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
     - Name: tooltip
       Entry: 1
-      Data: "Animator(\uFFFDC\uFFFD\uFFFD)\uFFFDB\uFFFDp\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD[\uFFFD^
-        ElevetorF(int), ElevetorMoveing(bool) \uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\u0742\u0702\uFFFD\uFFFDB"
+      Data: "Animator(\uFFFD\uFFFD\uFFFD)\uFFFDB\uFFFDp\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD[\uFFFD^
+        ElevetorF(int), ElevetorMoveing(bool), ElevetorDirection(int) \uFFFD\uFFFDg\uFFFD\uFFFD\uFFFD\u0702\uFFFD\uFFFDB"
     - Name: 
       Entry: 8
       Data: 
@@ -512,7 +512,7 @@ MonoBehaviour:
       Data: 30|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
     - Name: tooltip
       Entry: 1
-      Data: "\uFFFD\uFFFD\uFFFD~\uFFFD\uFFFD\uFFFD\u0252\uFFFD~Y\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\u0255\u2433\uFFFD\uFFFD\uFFFD\u0110\u0692n\uFFFD\u0602\uFFFD\uFFFD\uFFFD\uFFFD\u70B7(\uFFFD\uFFFD\uFFFD[\uFFFDg\uFFFD\uFFFD)\uFFFDB0.01\uFFFD`0.05\uFFFD\uFFFD\uFFFD\uFFFD\uFFFDB"
+      Data: "\uFFFD\uFFFD\uFFFD~\uFFFD\uFFFD\uFFFD\u0252\uFFFD~Y\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\u0255\u2433\uFFFD\uFFFD\uFFFD\u0110\u0692n\uFFFDY\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\u70B7(\uFFFD\uFFFD\uFFFD[\uFFFD\uFFFD\uFFFDhY)\uFFFDB0.01\uFFFD`0.05\uFFFD\uFFFD\uFFFDx\uFFFDB"
     - Name: 
       Entry: 8
       Data: 
